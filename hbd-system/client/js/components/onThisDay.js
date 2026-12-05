@@ -1,5 +1,4 @@
 import { formatDate } from '../utils/dateUtils.js';
-import { resolvePhotoUrl } from '../utils/paths.js';
 
 /**
  * "On This Day" Flashback Card
@@ -11,10 +10,9 @@ export function renderOnThisDay(container, memories, onSelectMemory) {
   }
 
   const memory = memories[0]; // Featured flashback memory
-  const rawPhoto = (memory.photos && memory.photos.length > 0)
+  const photo = (memory.photos && memory.photos.length > 0)
     ? memory.photos[0]
-    : './uploads/PXL_20260616_202304977.jpg';
-  const photo = resolvePhotoUrl(rawPhoto);
+    : '/uploads/PXL_20260616_202304977.jpg';
 
   container.innerHTML = `
     <div class="on-this-day-card">
@@ -25,7 +23,7 @@ export function renderOnThisDay(container, memories, onSelectMemory) {
 
         <div style="flex: 1; min-width: 240px;">
           <div class="on-this-day-badge">
-            <span>✨ Flashback · Cherished Memory</span>
+            <span>✨ Flashback · On This Day</span>
           </div>
           <h3 style="font-family: var(--font-hand); font-size: 1.8rem; margin-bottom: 4px; color: var(--plum);">
             ${memory.title}

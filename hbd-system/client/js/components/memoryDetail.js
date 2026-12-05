@@ -1,6 +1,5 @@
 import { state } from '../state.js';
 import { formatDate } from '../utils/dateUtils.js';
-import { resolvePhotoUrl } from '../utils/paths.js';
 import { renderSpotifyPlayer } from './spotifyPlayer.js';
 
 /**
@@ -18,10 +17,9 @@ export function openMemoryDetail(memory, { onEdit, onDelete, onClose }) {
     document.body.appendChild(backdrop);
   }
 
-  const rawPhotos = Array.isArray(memory.photos) && memory.photos.length > 0
+  const photos = Array.isArray(memory.photos) && memory.photos.length > 0
     ? memory.photos
-    : ['./uploads/PXL_20260616_202304977.jpg'];
-  const photos = rawPhotos.map((p) => resolvePhotoUrl(p));
+    : ['/uploads/PXL_20260616_202304977.jpg'];
 
   backdrop.innerHTML = `
     <div class="modal-card">

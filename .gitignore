@@ -4,8 +4,12 @@
 # ==============================================================================
 
 # ------------------------------------------------------------------------------
-# 1. Image & Media Files (Excluded generally, but uploads folders are tracked)
+# 1. Image & Media Files (Excluded to keep repository lightweight)
 # ------------------------------------------------------------------------------
+*.jpg
+*.jpeg
+*.png
+*.webp
 *.gif
 *.heic
 *.heif
@@ -19,10 +23,11 @@
 *.mp3
 *.wav
 
-# Explicitly track uploads directories and photos
-!uploads/**
-!hbd-system/uploads/**
-!hbd-system/client/uploads/**
+# Preserve uploads folder structure across machines
+uploads/*
+!uploads/.gitkeep
+hbd-system/uploads/*
+!hbd-system/uploads/.gitkeep
 
 # ------------------------------------------------------------------------------
 # 2. Dependencies & Build Artifacts (Installed per-machine via npm install)

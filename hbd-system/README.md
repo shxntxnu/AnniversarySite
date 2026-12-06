@@ -1,6 +1,6 @@
 # Birthday Memory Site — System v1 (`hbd-system`)
 
-A modular, romantic digital keepsake and birthday memory timeline built with an Express backend and modern Vanilla JavaScript ES Modules frontend. Features warm paper textures, polaroid scrapbook styling, live anniversary counters, photo lightbox carousels, date-gated birthday surprises with confetti, and Spotify playback.
+A modular, romantic digital keepsake and birthday memory timeline built with an Express backend and modern Vanilla JavaScript ES Modules frontend. Features warm paper textures, polaroid scrapbook styling, live anniversary counters, photo lightbox carousels, date-gated birthday surprises with confetti, and attached song details.
 
 ---
 
@@ -119,22 +119,9 @@ The site comes pre-seeded with 19 real timeline moments.
 
 ---
 
-## 🎵 Spotify Music Integration
+## 🎵 Attached Song Details
 
-The system supports two Spotify playback modes:
-
-1. **Automatic Embed Player (Zero Setup)**:
-   - Even without any Spotify developer keys, whenever a song is attached, the player renders Spotify's official responsive interactive player widget. Anyone can play preview clips or full tracks directly!
-2. **Web Playback SDK (Full In-Page Stream for Spotify Premium)**:
-   - To enable full in-browser playback with custom vinyl controls:
-     1. Go to [Spotify Developer Dashboard](https://developer.spotify.com/dashboard).
-     2. Create an App and add Redirect URI: `http://localhost:3000/api/spotify/callback`.
-     3. Copy your `Client ID` and `Client Secret` into `hbd-system/.env`:
-        ```env
-        SPOTIFY_CLIENT_ID=your_client_id_here
-        SPOTIFY_CLIENT_SECRET=your_client_secret_here
-        ```
-     4. Restart the server and click **Connect Spotify** in the website header.
+Attached tracks display their saved title and artist. The site does not load a Spotify player, stream audio, or download music. The memory editor can still use Spotify search to find track metadata when backend Spotify client credentials are configured; this is optional and is only needed for searching.
 
 ---
 
@@ -219,7 +206,7 @@ hbd-system/
     │   ├── base.css           # Paper grain texture, typography & resets
     │   ├── components.css     # Polaroids, ticket stubs, buttons, modals, toasts
     │   ├── timeline.css       # Monthly stream, jump pills, birthday reveal
-    │   └── player.css         # Audio controls, vinyl spin animation & embed
+    │   └── player.css         # Song detail and search styling
     └── js/
         ├── main.js            # App coordinator & router
         ├── state.js           # Reactive observable state
@@ -235,7 +222,7 @@ hbd-system/
             ├── memoryCard.js    # Individual polaroid card with tape
             ├── memoryDetail.js  # Lightbox photo carousel & story
             ├── memoryModal.js   # Add/Edit form with photo upload & song search
-            ├── spotifyPlayer.js # Audio player with embed fallback
+            ├── songDetails.js   # Attached song details (no playback)
             ├── birthdayLock.js  # Date-gated celebration with confetti
             ├── settingsModal.js # Personal details customizer
             └── toast.js         # Toast alert notifications

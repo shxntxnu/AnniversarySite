@@ -1,7 +1,7 @@
 import { state } from '../state.js';
 import { formatDate } from '../utils/dateUtils.js';
 import { resolveAssetUrl } from '../api.js';
-import { renderSpotifyPlayer } from './spotifyPlayer.js';
+import { renderSongDetails } from './songDetails.js';
 
 /**
  * Memory Detail Modal with Lightbox Photo Carousel & Spotify Player
@@ -112,10 +112,10 @@ export function openMemoryDetail(memory, { onEdit, onDelete, onClose }) {
     });
   });
 
-  // Render song player if attached
+  // Render song details if attached
   if (memory.song) {
     const playerSlot = backdrop.querySelector('#memory-player-slot');
-    renderSpotifyPlayer(playerSlot, memory.song);
+    renderSongDetails(playerSlot, memory.song);
   }
 
   // Close logic

@@ -3,25 +3,6 @@
 # Excludes images and node_modules while ensuring zero data loss for memories
 # ==============================================================================
 
-# Images & Media
-*.jpg
-*.jpeg
-*.png
-*.webp
-*.gif
-*.heic
-*.heif
-*.bmp
-*.tiff
-*.raw
-*.ico
-*.mp4
-*.mov
-
-# Keep uploads folder structure via .gitkeep
-uploads/*
-!uploads/.gitkeep
-
 # Dependencies & Logs
 node_modules/
 npm-debug.log*

@@ -3,31 +3,6 @@
 # Minimizes repository size and data loss for easy multi-machine sync
 # ==============================================================================
 
-# ------------------------------------------------------------------------------
-# 1. Image & Media Files (Excluded to keep repository lightweight)
-# ------------------------------------------------------------------------------
-*.jpg
-*.jpeg
-*.png
-*.webp
-*.gif
-*.heic
-*.heif
-*.bmp
-*.tiff
-*.raw
-*.ico
-*.mp4
-*.mov
-*.avi
-*.mp3
-*.wav
-
-# Preserve uploads folder structure across machines
-uploads/*
-!uploads/.gitkeep
-hbd-system/uploads/*
-!hbd-system/uploads/.gitkeep
 
 # ------------------------------------------------------------------------------
 # 2. Dependencies & Build Artifacts (Installed per-machine via npm install)

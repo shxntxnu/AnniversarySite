@@ -29,9 +29,7 @@ export function renderStatsHeader(container, { onAddMemory, onOpenSettings, onLo
             : ''
         }
 
-        <button id="btn-logout" class="btn-icon" title="Logout">
-          🚪
-        </button>
+        ${onLogout ? `<button id="btn-logout" class="btn-icon" title="Logout">🚪</button>` : ''}
       </div>
     </header>
 

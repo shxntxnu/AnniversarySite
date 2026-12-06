@@ -3,9 +3,12 @@
  */
 
 const API_BASE_URL = (window.HBD_CONFIG?.apiBaseUrl || '').replace(/\/+$/, '');
+const STATIC_SITE_BASE_URL = new URL('../', import.meta.url);
 
 export function resolveAssetUrl(path) {
-  return new URL(path, API_BASE_URL || window.location.origin).href;
+  if (/^https?:\/\//i.test(path)) return path;
+  const baseUrl = API_BASE_URL ? `${API_BASE_URL}/` : STATIC_SITE_BASE_URL;
+  return new URL(path.replace(/^\/+/, ''), baseUrl).href;
 }
 
 async function request(endpoint, options = {}) {

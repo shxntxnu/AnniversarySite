@@ -1,6 +1,6 @@
 # Birthday Memory Site — System v1 (`hbd-system`)
 
-A modular, romantic digital keepsake and birthday memory timeline built with an Express backend and modern Vanilla JavaScript ES Modules frontend. Features warm paper textures, polaroid scrapbook styling, live anniversary counters, photo lightbox carousels, date-gated birthday surprises with confetti, and attached song details.
+A modular, romantic digital keepsake and birthday memory timeline built with an Express backend and modern Vanilla JavaScript ES Modules frontend. Features warm paper textures, polaroid scrapbook styling, live anniversary counters, photo lightbox carousels, date-gated birthday surprises with confetti, and Spotify playback.
 
 ---
 
@@ -37,6 +37,8 @@ The system has **two distinct user accounts**:
 | **Viewer (Partner)** | `rubina` *(or `viewer`)* | `love123` | **Read-Only Access**: Can view the living timeline, photo gallery carousels, listen to attached songs, view counters, and unlock birthday reveal. Cannot edit or delete anything. |
 
 *(Both accounts and passwords are fully configurable in `.env`!)*
+
+These accounts are used when you run the Express app locally. The GitHub Pages build is a public, read-only site: it has no login, editing, upload, or settings API.
 
 ---
 
@@ -90,8 +92,8 @@ Open `hbd-system/server/data/personalConfig.json` in your editor. You can edit:
 - `"quiz"`: Pop quiz questions and trivia about your relationship
 
 #### 2. Pre-Seeded Memories (`server/data/seedMemories.json`)
-The site comes pre-seeded with 19 real timeline moments.
-- You can add, edit, or remove entries in `server/data/seedMemories.json` or `server/data/store.json`.
+The backend's first-run seed list contains 19 starter timeline moments. The static Pages build publishes the current active memories from `server/data/store.json`.
+- You can add, edit, or remove active entries in `server/data/store.json`.
 - Each memory has:
   ```json
   {
@@ -119,52 +121,27 @@ The site comes pre-seeded with 19 real timeline moments.
 
 ---
 
-## 🎵 Attached Song Details
+## 🎵 Spotify Music Integration
 
-Attached tracks display their saved title and artist. The site does not load a Spotify player, stream audio, or download music. The memory editor can still use Spotify search to find track metadata when backend Spotify client credentials are configured; this is optional and is only needed for searching.
+Each memory's saved Spotify track details are included in the static site build. GitHub Pages displays Spotify's official embedded player for tracks with a Spotify ID.
+
+The static site does not contain audio files. Spotify playback is provided by Spotify and requires an internet connection; availability and playback controls follow Spotify's rules. When running the full Express app locally, the optional Web Playback SDK can also be used with Spotify developer credentials.
 
 ---
 
-## 🌐 Deploy the Full App with GitHub Pages
+## 🌐 Deploy the Static Site with GitHub Pages
 
-GitHub Pages hosts the static frontend only. Keep the Express API running on a Node.js host, then point the Pages build at its public HTTPS URL.
+The Pages build runs without a backend server. It takes the published memories from `server/data/store.json`, copies the photo files from `uploads/`, and writes only the memory, song, and display configuration data into the deploy artifact. It does not publish the saved account records or password hashes from `store.json`.
 
-### 1. Deploy the backend
+The static site is read-only and public: visitors can browse memories and multiple-photo carousels, but cannot log in, edit memories, upload photos, or change settings. To update the site, edit the tracked data and image files, then commit and push them to `main`. Do not put anything in the memories or configuration that you don't want site visitors to see.
 
-Create a Node.js web service from this repository with:
+1. In GitHub, open **Settings → Pages** and choose **GitHub Actions** as the deployment source.
+2. Open the **Actions** tab and run **Deploy hbd-system to GitHub Pages** on the `main` branch once.
+3. When the workflow succeeds, visit `https://shxntxnu.github.io/AnniversarySite/`.
 
-- **Root directory:** `hbd-system`
-- **Build command:** `npm ci`
-- **Start command:** `npm start`
+The workflow rebuilds and redeploys when the frontend, `server/data/store.json`, or `uploads/` changes. No Render service, backend URL, or Actions variable is required. The site's image paths include the repository subpath, so the photos are served from the Pages site itself.
 
-Attach persistent storage to the service at `/var/data` and set these environment variables in the hosting service:
-
-```env
-NODE_ENV=production
-FRONTEND_URL=https://<github-owner>.github.io/AnniversarySite
-DATA_DIR=/var/data
-UPLOADS_DIR=/var/data/uploads
-JWT_SECRET=<a-long-random-secret>
-ENCRYPTION_KEY=<64-hex-character-key>
-ADMIN_USERNAME=<your-admin-name>
-ADMIN_PASSWORD=<a-unique-strong-password>
-VIEWER_USERNAME=<your-viewer-name>
-VIEWER_PASSWORD=<a-unique-strong-password>
-```
-
-The backend restricts credentialed API requests to the `FRONTEND_URL` origin and uses secure cross-origin session cookies in production. The persistent volume keeps the JSON data store and newly uploaded photos across redeploys; the bundled photos remain available as a fallback. Set a strong `JWT_SECRET` and generate `ENCRYPTION_KEY` with `openssl rand -hex 32`. Do not use the example development credentials in production.
-
-If using Spotify OAuth, set `SPOTIFY_REDIRECT_URI` to `https://<backend-host>/api/spotify/callback` and add that exact URL to the Spotify app's Redirect URIs.
-
-### 2. Configure and enable GitHub Pages
-
-In the repository's **Settings → Secrets and variables → Actions → Variables**, add:
-
-- `HBD_API_URL` — the backend's public base URL, for example `https://your-service.example.com` (no `/api` suffix).
-
-Under **Settings → Pages**, choose **GitHub Actions** as the build and deployment source. The workflow deploys the frontend when changes are pushed to `main` or when manually started from the Actions tab. It writes the API URL into the built site's runtime config; no backend secrets are included in the Pages artifact.
-
-The API uses `SameSite=None; Secure` cookies for a frontend and backend on different sites. Browsers that block third-party cookies may prevent sign-in on the default `github.io` domain. For the most reliable cross-browser sign-in, use a custom domain for Pages and host the API on a subdomain of that same domain (for example, `memories.example.com` and `api.example.com`), then update `FRONTEND_URL` and `HBD_API_URL`.
+Spotify track information is part of the static data, but the embedded player is loaded from Spotify and needs an internet connection. Spotify audio itself is not copied into the repository or hosted by GitHub Pages.
 
 ---
 
@@ -206,7 +183,7 @@ hbd-system/
     │   ├── base.css           # Paper grain texture, typography & resets
     │   ├── components.css     # Polaroids, ticket stubs, buttons, modals, toasts
     │   ├── timeline.css       # Monthly stream, jump pills, birthday reveal
-    │   └── player.css         # Song detail and search styling
+    │   └── player.css         # Audio controls, vinyl spin animation & embed
     └── js/
         ├── main.js            # App coordinator & router
         ├── state.js           # Reactive observable state
@@ -222,7 +199,7 @@ hbd-system/
             ├── memoryCard.js    # Individual polaroid card with tape
             ├── memoryDetail.js  # Lightbox photo carousel & story
             ├── memoryModal.js   # Add/Edit form with photo upload & song search
-            ├── songDetails.js   # Attached song details (no playback)
+            ├── spotifyPlayer.js # Audio player with embed fallback
             ├── birthdayLock.js  # Date-gated celebration with confetti
             ├── settingsModal.js # Personal details customizer
             └── toast.js         # Toast alert notifications

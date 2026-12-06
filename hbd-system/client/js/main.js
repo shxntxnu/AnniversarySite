@@ -12,11 +12,12 @@ import { showToast } from './components/toast.js';
 
 const appEl = document.getElementById('app');
 
-/**
- * Initialize application
- */
 async function initApp() {
-  // Check for Spotify query params
+  if (window.HBD_CONFIG?.staticSite) {
+    await initStaticSite();
+    return;
+  }
+
   const urlParams = new URLSearchParams(window.location.search);
   if (urlParams.has('spotify_connected')) {
     showToast('Spotify connected successfully! 🎶', 'success');
@@ -26,7 +27,6 @@ async function initApp() {
     window.history.replaceState({}, document.title, window.location.pathname);
   }
 
-  // Verify active session
   try {
     const res = await api.getMe();
     if (res.success && res.user) {
@@ -39,19 +39,74 @@ async function initApp() {
       return;
     }
   } catch (err) {
-    // Not authenticated, show login form
+    // Not authenticated, show login form.
   }
 
   showLogin();
 }
 
-/**
- * Render Login Screen
- */
+async function initStaticSite() {
+  try {
+    const response = await fetch(new URL('../data/site-data.json', import.meta.url));
+    if (!response.ok) {
+      throw new Error(`Could not load static memories (${response.status}).`);
+    }
+
+    const siteData = await response.json();
+    if (!Array.isArray(siteData.memories)) {
+      throw new Error('The static memory data is invalid.');
+    }
+
+    const memories = [...siteData.memories].sort((a, b) => a.date.localeCompare(b.date));
+    state.set({
+      isAuthenticated: true,
+      user: { username: 'visitor', role: 'viewer' },
+      personalConfig: siteData.personalConfig || {},
+      memories
+    });
+
+    renderStaticDashboard(memories);
+  } catch (error) {
+    console.error('Static site initialization failed:', error);
+    appEl.innerHTML = `
+      <div class="container" style="padding: 48px 20px; text-align: center;">
+        <h1 class="hero-title">Our memories are unavailable</h1>
+        <p style="color: var(--ink-soft);">Please try again later or contact the site owner.</p>
+      </div>
+    `;
+  }
+}
+
+function renderStaticDashboard(memories) {
+  appEl.innerHTML = `
+    <div class="container">
+      <div id="stats-slot"></div>
+      <div id="birthday-slot"></div>
+      <div id="on-this-day-slot"></div>
+      <div id="timeline-slot"></div>
+    </div>
+  `;
+
+  const statsSlot = document.getElementById('stats-slot');
+  const birthdaySlot = document.getElementById('birthday-slot');
+  const onThisDaySlot = document.getElementById('on-this-day-slot');
+  const timelineSlot = document.getElementById('timeline-slot');
+  renderStatsHeader(statsSlot, {});
+  renderBirthdaySection(birthdaySlot);
+
+  const today = new Date();
+  const onThisDayMemories = memories.filter((memory) => {
+    const [, month, day] = memory.date.split('-').map(Number);
+    return month === today.getMonth() + 1 && day === today.getDate();
+  });
+  state.set({ onThisDayMemories });
+  renderOnThisDay(onThisDaySlot, onThisDayMemories, handleSelectMemory);
+  renderTimelineView(timelineSlot, memories, handleSelectMemory);
+}
+
 function showLogin() {
   state.set({ isAuthenticated: false, user: null });
   renderLoginView(appEl, async () => {
-    // On login success:
     const meRes = await api.getMe();
     state.set({
       isAuthenticated: true,
@@ -62,9 +117,6 @@ function showLogin() {
   });
 }
 
-/**
- * Load Dashboard & Memory Data
- */
 async function loadDashboard() {
   const user = state.get().user;
   const isAdmin = user?.role === 'admin';
@@ -85,7 +137,6 @@ async function loadDashboard() {
     }
   `;
 
-  // Bind floating add button if admin
   if (isAdmin) {
     appEl.querySelector('#fab-add-btn')?.addEventListener('click', handleAddMemory);
   }
@@ -93,42 +144,28 @@ async function loadDashboard() {
   await refreshMemoriesAndStats();
 }
 
-/**
- * Refresh memory data and render components
- */
 async function refreshMemoriesAndStats() {
   const statsSlot = document.getElementById('stats-slot');
   const birthdaySlot = document.getElementById('birthday-slot');
   const onThisDaySlot = document.getElementById('on-this-day-slot');
   const timelineSlot = document.getElementById('timeline-slot');
-
   if (!statsSlot) return;
 
-  // Render Header & Counters
   renderStatsHeader(statsSlot, {
     onAddMemory: handleAddMemory,
     onLogout: handleLogout
   });
-
-  // Render Birthday Reveal Section
   renderBirthdaySection(birthdaySlot);
 
   try {
-    // Fetch memories & flashback in parallel
     const [memoriesRes, otdRes] = await Promise.all([
       api.getMemories('asc'),
       api.getOnThisDay()
     ]);
-
     const memories = memoriesRes.data || [];
     const otdMemories = otdRes.data || [];
-
     state.set({ memories, onThisDayMemories: otdMemories });
-
-    // Render "On this day" flashback
     renderOnThisDay(onThisDaySlot, otdMemories, handleSelectMemory);
-
-    // Render Timeline
     renderTimelineView(timelineSlot, memories, handleSelectMemory);
   } catch (err) {
     timelineSlot.innerHTML = `
@@ -139,9 +176,6 @@ async function refreshMemoriesAndStats() {
   }
 }
 
-/**
- * Handler: View memory details
- */
 function handleSelectMemory(memory) {
   openMemoryDetail(memory, {
     onEdit: (mem) => openMemoryModal(mem, () => refreshMemoriesAndStats()),
@@ -157,36 +191,26 @@ function handleSelectMemory(memory) {
   });
 }
 
-/**
- * Handler: Add memory
- */
 function handleAddMemory() {
   openMemoryModal(null, () => refreshMemoriesAndStats());
 }
 
-/**
- * Handler: Open settings
- */
 function handleOpenSettings() {
   openSettingsModal(() => refreshMemoriesAndStats());
 }
 
-/**
- * Handler: Logout
- */
 async function handleLogout() {
   try {
     await api.logout();
     showToast('Signed out. See you soon ❤️');
   } catch (e) {
-    // ignore
+    // Ignore logout request failures and return to the login form.
   }
   showLogin();
 }
 
-// Global Event: Re-calculate live elements on tab focus (Section 5)
 window.addEventListener('focus', () => {
-  if (state.get().isAuthenticated) {
+  if (!window.HBD_CONFIG?.staticSite && state.get().isAuthenticated) {
     const statsSlot = document.getElementById('stats-slot');
     const birthdaySlot = document.getElementById('birthday-slot');
     if (statsSlot) {
@@ -202,11 +226,9 @@ window.addEventListener('focus', () => {
   }
 });
 
-// Global Event: Session expired
 window.addEventListener('session-expired', () => {
   showToast('Session expired, please sign in again', 'error');
   showLogin();
 });
 
-// Boot app
 initApp();

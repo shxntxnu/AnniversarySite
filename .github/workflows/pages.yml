@@ -6,6 +6,8 @@ on:
     paths:
       - 'hbd-system/client/**'
       - 'hbd-system/scripts/build-pages.js'
+      - 'hbd-system/server/data/store.json'
+      - 'hbd-system/uploads/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -32,8 +34,6 @@ jobs:
         uses: actions/configure-pages@v5
       - name: Build frontend
         working-directory: hbd-system
-        env:
-          HBD_API_URL: ${{ vars.HBD_API_URL }}
         run: node scripts/build-pages.js
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

@@ -42,16 +42,30 @@ This document walks through the entire logical flow of the application, end to e
 1. Clicking a card opens the full memory (modal or dedicated page).
 2. Detail view fetches full content for that entry: all photos, full story text, location (if set), attached song.
 3. Photo gallery renders as a swipeable/lightbox carousel.
-4. If a song is attached, its saved title and artist render as details. No audio player is loaded.
+4. If a song is attached, the player component renders — **go to Section 4** for playback logic.
 5. User can close/back out → returns to the timeline at the same scroll position.
 
 ---
 
-## 4) Attached Song Details
+## 4) Music Playback Flow
 
-When a memory has a song, the detail view displays the saved track title and artist. It does not initialize the Spotify SDK, load an embed, or stream audio. Spotify track search in the editor is separate and only saves metadata onto the memory.
+**4a. First-time Spotify connection**
+1. User clicks "Connect Spotify."
+2. Redirect to Spotify's authorization page (Authorization Code + PKCE flow), requesting the needed scopes.
+3. User logs into Spotify (must be the Premium account) and approves access.
+4. Spotify redirects back to the app's callback URL with an authorization code.
+5. Backend exchanges the code for an access token + refresh token, encrypts and stores the refresh token in the database, tied to the site's single user record.
+6. Frontend shows "Spotify connected" confirmation, returns user to wherever they were.
 
-**Searching for a song while editing**
+**4b. Playing a song on a memory**
+1. User clicks play on a memory's attached song.
+2. Frontend requests a fresh access token from the backend (backend uses the stored refresh token to mint one if needed).
+3. Web Playback SDK attempts to initialize a player device with that token.
+   - **Success** → song plays fully, in-page, with custom controls (play/pause/seek/volume).
+   - **Failure or timeout** (SDK doesn't connect within a few seconds) → automatically fall back to rendering Spotify's official embed player (iframe) for that track instead, so playback never just breaks.
+4. User can pause, skip, or close the player; state resets when they navigate to a different memory.
+
+**4c. Attaching a song to a memory (creation side)**
 1. While adding/editing a memory (Section 6), user types into a song-search field.
 2. Frontend calls `/api/spotify/search`, which uses an app-level (Client Credentials) token — no personal login needed just to search.
 3. Matching tracks show as a dropdown (title, artist, album art).
@@ -92,6 +106,8 @@ These aren't push-updated (no websockets needed) — they simply recompute again
 ## 8) Error & Edge Cases
 
 - **Wrong login repeatedly**: no lockout needed for a 2-person site, but consider a short delay after a few failed attempts to deter brute-forcing.
-- **Spotify search unavailable**: saved song details remain visible; only searching for new tracks in the editor is affected.
+- **Spotify token expired mid-session**: backend silently refreshes using the stored refresh token; user shouldn't notice.
+- **Spotify refresh token revoked** (user disconnected access from their Spotify account settings): playback fails → prompt to reconnect Spotify again (Section 4a).
+- **Non-Premium Spotify account tries to use the SDK**: SDK will refuse streaming control → immediately fall back to the embed player, no error shown to the user.
 - **Photo upload fails**: show inline retry option on the form; don't lose the rest of the entered memory data.
 - **No internet / API down**: timeline shows a friendly offline message rather than a blank page.

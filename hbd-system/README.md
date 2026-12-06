@@ -138,6 +138,49 @@ The system supports two Spotify playback modes:
 
 ---
 
+## 🌐 Deploy the Full App with GitHub Pages
+
+GitHub Pages hosts the static frontend only. Keep the Express API running on a Node.js host, then point the Pages build at its public HTTPS URL.
+
+### 1. Deploy the backend
+
+Create a Node.js web service from this repository with:
+
+- **Root directory:** `hbd-system`
+- **Build command:** `npm ci`
+- **Start command:** `npm start`
+
+Attach persistent storage to the service at `/var/data` and set these environment variables in the hosting service:
+
+```env
+NODE_ENV=production
+FRONTEND_URL=https://<github-owner>.github.io/AnniversarySite
+DATA_DIR=/var/data
+UPLOADS_DIR=/var/data/uploads
+JWT_SECRET=<a-long-random-secret>
+ENCRYPTION_KEY=<64-hex-character-key>
+ADMIN_USERNAME=<your-admin-name>
+ADMIN_PASSWORD=<a-unique-strong-password>
+VIEWER_USERNAME=<your-viewer-name>
+VIEWER_PASSWORD=<a-unique-strong-password>
+```
+
+The backend restricts credentialed API requests to the `FRONTEND_URL` origin and uses secure cross-origin session cookies in production. The persistent volume keeps the JSON data store and newly uploaded photos across redeploys; the bundled photos remain available as a fallback. Set a strong `JWT_SECRET` and generate `ENCRYPTION_KEY` with `openssl rand -hex 32`. Do not use the example development credentials in production.
+
+If using Spotify OAuth, set `SPOTIFY_REDIRECT_URI` to `https://<backend-host>/api/spotify/callback` and add that exact URL to the Spotify app's Redirect URIs.
+
+### 2. Configure and enable GitHub Pages
+
+In the repository's **Settings → Secrets and variables → Actions → Variables**, add:
+
+- `HBD_API_URL` — the backend's public base URL, for example `https://your-service.example.com` (no `/api` suffix).
+
+Under **Settings → Pages**, choose **GitHub Actions** as the build and deployment source. The workflow deploys the frontend when changes are pushed to `main` or when manually started from the Actions tab. It writes the API URL into the built site's runtime config; no backend secrets are included in the Pages artifact.
+
+The API uses `SameSite=None; Secure` cookies for a frontend and backend on different sites. Browsers that block third-party cookies may prevent sign-in on the default `github.io` domain. For the most reliable cross-browser sign-in, use a custom domain for Pages and host the API on a subdomain of that same domain (for example, `memories.example.com` and `api.example.com`), then update `FRONTEND_URL` and `HBD_API_URL`.
+
+---
+
 ## 🏗️ System Architecture & Modularity
 
 The system is structured into clean, modular layers for easy maintenance:
@@ -151,7 +194,7 @@ hbd-system/
 │   ├── server.js              # Express app setup, static hosting & API routing
 │   ├── config/config.js       # Centralized config parser
 │   ├── db/
-│   │   └── store.js           # Atomic JSON / MongoDB dual-mode data repository
+│   │   └── store.js           # Atomic JSON data repository
 │   ├── data/
 │   │   ├── personalConfig.json# Editable quotes, names, birthday letter & dates
 │   │   ├── seedMemories.json  # Initial timeline moments

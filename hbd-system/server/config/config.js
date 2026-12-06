@@ -5,6 +5,10 @@ const config = {
   port: parseInt(process.env.PORT || '3000', 10),
   nodeEnv: process.env.NODE_ENV || 'development',
   isProduction: process.env.NODE_ENV === 'production',
+  frontendUrl: (process.env.FRONTEND_URL || '').replace(/\/+$/, ''),
+  frontendOrigin: process.env.FRONTEND_URL
+    ? new URL(process.env.FRONTEND_URL).origin
+    : 'http://localhost:3000',
 
   jwt: {
     secret: process.env.JWT_SECRET || 'fallback_secret_for_development_mode_only_123',
@@ -60,9 +64,14 @@ const config = {
   },
 
   paths: {
-    uploadsDir: path.join(__dirname, '..', '..', 'uploads'),
+    uploadsDir: process.env.UPLOADS_DIR
+      ? path.resolve(process.env.UPLOADS_DIR)
+      : path.join(__dirname, '..', '..', 'uploads'),
+    bundledUploadsDir: path.join(__dirname, '..', '..', 'uploads'),
     clientDir: path.join(__dirname, '..', '..', 'client'),
-    dataDir: path.join(__dirname, '..', 'data')
+    dataDir: process.env.DATA_DIR
+      ? path.resolve(process.env.DATA_DIR)
+      : path.join(__dirname, '..', 'data')
   }
 };
 

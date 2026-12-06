@@ -1,4 +1,4 @@
-import { api } from '../api.js';
+import { api, resolveAssetUrl } from '../api.js';
 
 /**
  * Spotify Player: Web Playback SDK + Automatic Official Embed Fallback
@@ -101,7 +101,7 @@ export function renderSpotifyPlayer(container, song) {
       <div class="custom-player">
         <div class="vinyl-record" id="vinyl-icon">
           <div class="vinyl-center">
-            <img src="${song.albumArt || '/uploads/PXL_20260616_202304977.jpg'}" alt="Album Art" />
+            <img src="${resolveAssetUrl(song.albumArt || '/uploads/PXL_20260616_202304977.jpg')}" alt="Album Art" />
           </div>
         </div>
 

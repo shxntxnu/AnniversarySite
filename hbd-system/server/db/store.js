@@ -3,7 +3,7 @@ const path = require('path');
 const bcrypt = require('bcryptjs');
 const config = require('../config/config');
 
-const STORE_FILE = path.join(__dirname, '..', 'data', 'store.json');
+const STORE_FILE = path.join(config.paths.dataDir, 'store.json');
 const SEED_FILE = path.join(__dirname, '..', 'data', 'seedMemories.json');
 const CONFIG_FILE = path.join(__dirname, '..', 'data', 'personalConfig.json');
 
@@ -16,7 +16,7 @@ let store = {
 
 // Ensure data directory exists
 function ensureDataDir() {
-  const dataDir = path.dirname(STORE_FILE);
+  const dataDir = config.paths.dataDir;
   if (!fs.existsSync(dataDir)) {
     fs.mkdirSync(dataDir, { recursive: true });
   }

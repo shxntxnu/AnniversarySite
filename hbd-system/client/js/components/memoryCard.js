@@ -1,4 +1,5 @@
 import { formatDate } from '../utils/dateUtils.js';
+import { resolveAssetUrl } from '../api.js';
 
 /**
  * Polaroid Memory Card Component
@@ -13,8 +14,8 @@ export function createMemoryCard(memory, onSelect) {
   card.style.transform = `rotate(${rot}deg)`;
 
   const coverPhoto = (memory.photos && memory.photos.length > 0)
-    ? memory.photos[0]
-    : '/uploads/PXL_20260616_202304977.jpg';
+    ? resolveAssetUrl(memory.photos[0])
+    : resolveAssetUrl('/uploads/PXL_20260616_202304977.jpg');
 
   const hasSong = Boolean(memory.song);
 

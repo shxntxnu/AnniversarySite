@@ -52,7 +52,7 @@ router.post('/login', loginRateLimiter, async (req, res, next) => {
     res.cookie(config.jwt.cookieName, token, {
       httpOnly: true,
       secure: config.isProduction,
-      sameSite: 'lax',
+      sameSite: config.isProduction ? 'none' : 'lax',
       maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
     });
 
@@ -75,7 +75,8 @@ router.post('/login', loginRateLimiter, async (req, res, next) => {
 router.post('/logout', (req, res) => {
   res.clearCookie(config.jwt.cookieName, {
     httpOnly: true,
-    sameSite: 'lax'
+    secure: config.isProduction,
+    sameSite: config.isProduction ? 'none' : 'lax'
   });
   return res.json({
     success: true,

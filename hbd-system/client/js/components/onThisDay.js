@@ -1,4 +1,5 @@
 import { formatDate } from '../utils/dateUtils.js';
+import { resolveAssetUrl } from '../api.js';
 
 /**
  * "On This Day" Flashback Card
@@ -11,8 +12,8 @@ export function renderOnThisDay(container, memories, onSelectMemory) {
 
   const memory = memories[0]; // Featured flashback memory
   const photo = (memory.photos && memory.photos.length > 0)
-    ? memory.photos[0]
-    : '/uploads/PXL_20260616_202304977.jpg';
+    ? resolveAssetUrl(memory.photos[0])
+    : resolveAssetUrl('/uploads/PXL_20260616_202304977.jpg');
 
   container.innerHTML = `
     <div class="on-this-day-card">

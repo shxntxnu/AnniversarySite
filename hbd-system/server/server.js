@@ -16,7 +16,7 @@ const app = express();
 
 // Basic Middleware
 app.use(cors({
-  origin: true,
+  origin: config.frontendOrigin,
   credentials: true
 }));
 app.use(express.json({ limit: '25mb' }));
@@ -25,6 +25,9 @@ app.use(cookieParser());
 
 // Static Files: Uploaded photos & media
 app.use('/uploads', express.static(config.paths.uploadsDir));
+if (config.paths.uploadsDir !== config.paths.bundledUploadsDir) {
+  app.use('/uploads', express.static(config.paths.bundledUploadsDir));
+}
 
 // Static Files: Client frontend
 app.use(express.static(config.paths.clientDir));

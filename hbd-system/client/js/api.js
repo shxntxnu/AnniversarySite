@@ -2,6 +2,12 @@
  * Typed API Client for backend communication
  */
 
+const API_BASE_URL = (window.HBD_CONFIG?.apiBaseUrl || '').replace(/\/+$/, '');
+
+export function resolveAssetUrl(path) {
+  return new URL(path, API_BASE_URL || window.location.origin).href;
+}
+
 async function request(endpoint, options = {}) {
   const defaultHeaders = {};
   if (!(options.body instanceof FormData)) {
@@ -18,7 +24,8 @@ async function request(endpoint, options = {}) {
   };
 
   try {
-    const res = await fetch(endpoint, config);
+    const url = API_BASE_URL ? `${API_BASE_URL}${endpoint}` : endpoint;
+    const res = await fetch(url, config);
     const data = await res.json().catch(() => ({}));
 
     if (!res.ok) {

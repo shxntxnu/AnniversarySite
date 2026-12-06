@@ -6,6 +6,10 @@ const cryptoService = require('../services/cryptoService');
 const store = require('../db/store');
 const { requireAuth, requireAdmin } = require('../middleware/auth');
 
+function frontendRedirect(query) {
+  return `${config.frontendUrl || ''}/?${query}`;
+}
+
 // GET /api/spotify/login - Redirect to Spotify OAuth
 router.get('/login', (req, res) => {
   if (!config.spotify.clientId) {
@@ -48,7 +52,7 @@ router.get('/callback', async (req, res) => {
 
   if (error || !code) {
     console.error('Spotify auth error:', error);
-    return res.redirect('/?spotify_error=' + encodeURIComponent(error || 'Access denied'));
+    return res.redirect(frontendRedirect(`spotify_error=${encodeURIComponent(error || 'Access denied')}`));
   }
 
   try {
@@ -63,10 +67,10 @@ router.get('/callback', async (req, res) => {
       });
     }
 
-    return res.redirect('/?spotify_connected=true');
+    return res.redirect(frontendRedirect('spotify_connected=true'));
   } catch (err) {
     console.error('Spotify callback exchange error:', err);
-    return res.redirect('/?spotify_error=exchange_failed');
+    return res.redirect(frontendRedirect('spotify_error=exchange_failed'));
   }
 });
 
